@@ -87,7 +87,7 @@ function home(){stop();$('who').innerHTML=esc(USER.email||'')+' <button class="b
 function Qn(n){return IV[n-1]}
 function segs(q){var N='q'+pad(q.n);return[{f:N+'_'+A+'_i',w:'i'},{f:N+'_c',w:'c',ans:1},{f:N+'_'+A+'_f',w:'i'},{f:N+'_'+A+'_r',w:'c'}]}
 function stop(){PAUSED=true;clearTimeout(TM);if(AU){AU.onended=null;AU.ontimeupdate=null;AU.pause();AU=null}}
-function open(n){stop();CUR=Qn(n);show('vPlay');$('endc').classList.add('hide');$('qt').textContent='Question '+n+' of '+IV.length;$('qq').textContent=CUR.q;
+function open(n){stop();CUR=Qn(n);show('vPlay');window.scrollTo(0,0);$('endc').classList.add('hide');$('qt').textContent='Question '+n+' of '+IV.length;$('qq').textContent=CUR.q;
  audBtns($('audTabs'),function(){open(n)});var a=AUD[A];$('wt').style.setProperty('--c',a.c);$('wt').style.setProperty('--b',a.b);$('wt').innerHTML='<h3>What the '+a.n+' wants to hear</h3>'+esc(CUR.want[A]);
  var I=$('spI');I.style.setProperty('--c',a.c);I.style.setProperty('--b',a.b);$('avI').textContent=a.n[0];$('nmI').textContent=a.n;
  $('kp').innerHTML=CUR.kp.map(function(k,i){return'<li id="k'+i+'">'+esc(k)+'</li>'}).join('');$('cap').textContent='';
