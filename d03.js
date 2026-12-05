@@ -1,0 +1,46 @@
+(function(){window.WD=window.WD||{days:{}};
+var F='Thornfield_Adv_Access_Review',UH=['USER_ID','MANAGER','DEPT','STATUS'],UX=UH.concat(['IN_REVIEW']),RH=['USER_ID','REVIEWER','DECISION','REVIEW_DATE','REMOVED_IN_SAP'],RX=RH.concat(['IN_MASTER']),FB=[{id:'bt-flt',label:'Filter'},{id:'bt-clr',label:'Clear'}];
+var day={screens:{
+ p0:{kind:'web:notes',app:'Excel: sheet PARAMETERS',when:F+'.xlsx',heading:'The rule for this review',static:[['Review deadline','2026-10-15'],['Sheet USERS','The user master: 120 users with manager, department and status'],['Sheet REVIEW','What the reviewers returned: 97 rows']]},
+ u1:{kind:'xl:sheet',file:F,tab:'Data',btns:FB,cols:UH,rows:[["U000","Bo","Sales","Active"],["U001","Ana","IT","Active"],["U002","Dana","IT","Active"],["U003","Bo","Finance","Active"],["U004","Dana","IT","Active"],["U005","Ana","Sales","Active"],["U006","Bo","Sales","Locked"],["U007","Chen","Finance","Active"],["U008","Ana","IT","Active"],["U009","Dana","Sales","Active"],["U010","Bo","IT","Locked"],["U011","Bo","IT","Active"]],sheet:'USERS',stat:'Count: 121',active:'D1'},
+ u2:{kind:'xl:sheet',file:F,tab:'Data',btns:FB,cols:UH,rows:[["U000","Bo","Sales","Active"],["U001","Ana","IT","Active"],["U002","Dana","IT","Active"],["U003","Bo","Finance","Active"],["U004","Dana","IT","Active"],["U005","Ana","Sales","Active"],["U007","Chen","Finance","Active"],["U008","Ana","IT","Active"],["U009","Dana","Sales","Active"],["U011","Bo","IT","Active"],["U013","Ana","IT","Active"],["U014","Ana","Finance","Active"]],rn:[2,3,4,5,6,7,9,10,11,13,15,16],sheet:'USERS',stat:'110 of 120 records found',active:'D1'},
+ u3:{kind:'xl:sheet',file:F,tab:'Formulas',btns:[],cols:UX,rows:[["U000","Bo","Sales","Active",""],["U001","Ana","IT","Active",""],["U002","Dana","IT","Active",""],["U003","Bo","Finance","Active",""],["U004","Dana","IT","Active",""],["U005","Ana","Sales","Active",""],["U006","Bo","Sales","Locked",""],["U007","Chen","Finance","Active",""],["U008","Ana","IT","Active",""],["U009","Dana","Sales","Active",""],["U010","Bo","IT","Locked",""],["U011","Bo","IT","Active",""]],sheet:'USERS',stat:'Ready',active:'E2'},
+ u4:{kind:'xl:sheet',file:F,tab:'Data',btns:FB,cols:UX,rows:[["U000","Bo","Sales","Active","1"],["U001","Ana","IT","Active","1"],["U002","Dana","IT","Active","1"],["U003","Bo","Finance","Active","1"],["U004","Dana","IT","Active","0"],["U005","Ana","Sales","Active","1"],["U006","Bo","Sales","Locked","0"],["U007","Chen","Finance","Active","0"],["U008","Ana","IT","Active","1"],["U009","Dana","Sales","Active","1"],["U010","Bo","IT","Locked","0"],["U011","Bo","IT","Active","1"]],sheet:'USERS',stat:'Formula filled down to row 121',active:'E2'},
+ u5:{kind:'xl:sheet',file:F,tab:'Data',btns:FB,cols:UX,rows:[["U004","Dana","IT","Active","0"],["U007","Chen","Finance","Active","0"],["U020","Dana","IT","Active","0"],["U021","Chen","Sales","Active","0"],["U026","Dana","Sales","Active","0"],["U031","Bo","Sales","Active","0"],["U033","Dana","IT","Active","0"],["U040","Ana","Finance","Active","0"],["U042","Chen","Finance","Active","0"],["U048","Chen","IT","Active","0"],["U054","Dana","Sales","Active","0"],["U062","Chen","Finance","Active","0"],["U069","Dana","Finance","Active","0"]],rn:[6,9,22,23,28,33,35,42,44,50,56,64,71],sheet:'USERS',stat:'18 of 120 records found',active:'E1'},
+ r1:{kind:'xl:sheet',file:F,tab:'Formulas',btns:[],cols:RX,rows:[["U000","Bo","Keep","2026-10-05","",""],["U001","Ana","Keep","2026-10-23","",""],["U002","Dana","","2026-10-07","",""],["U003","Bo","Keep","2026-10-27","",""],["U005","Ana","","2026-10-24","",""],["U008","Ana","Keep","2026-10-06","",""],["U009","Dana","Keep","2026-10-03","",""],["U011","Bo","Remove","2026-10-18","Y",""],["U013","Ana","","2026-10-13","",""],["U014","Ana","Keep","2026-10-01","",""],["U015","Chen","Remove","2026-10-01","Y",""],["U016","Dana","","2026-10-05","",""]],align:['l','l','l','r','l','l'],sheet:'REVIEW',stat:'Ready',active:'F2'},
+ r2:{kind:'xl:sheet',file:F,tab:'Data',btns:FB,cols:RX,rows:[["U000","Bo","Keep","2026-10-05","","1"],["U001","Ana","Keep","2026-10-23","","1"],["U002","Dana","","2026-10-07","","1"],["U003","Bo","Keep","2026-10-27","","1"],["U005","Ana","","2026-10-24","","1"],["U008","Ana","Keep","2026-10-06","","1"],["U009","Dana","Keep","2026-10-03","","1"],["U011","Bo","Remove","2026-10-18","Y","1"],["U013","Ana","","2026-10-13","","1"],["U014","Ana","Keep","2026-10-01","","1"],["U015","Chen","Remove","2026-10-01","Y","1"],["U016","Dana","","2026-10-05","","1"]],align:['l','l','l','r','l','l'],sheet:'REVIEW',stat:'Formula filled down to row 98',active:'F2'},
+ r3:{kind:'xl:sheet',file:F,tab:'Data',btns:FB,cols:RX,rows:[["U900","Ana","Keep","2026-10-05","","0"],["U901","Ana","Keep","2026-10-05","","0"],["U902","Ana","Keep","2026-10-05","","0"],["U903","Ana","Keep","2026-10-05","","0"],["U904","Ana","Keep","2026-10-05","","0"]],rn:[94,95,96,97,98],align:['l','l','l','r','l','l'],sheet:'REVIEW',stat:'5 of 97 records found',active:'F1'},
+ w1:{kind:'web:notes',app:'Workpaper',when:'Your notes',heading:'User access review: completeness of the population',static:[['Population','110 Active users in the master. 10 Locked users are out of scope.'],['Not reviewed','18 Active users do not appear in the review']],areas:[{id:'n1',label:'Review rows for users not in the master',h:70}]}
+},
+pops:{
+ pa:{title:'Filter: STATUS',lines:['Active: ticked','Locked: cleared'],buttons:[{id:'ok',label:'OK'},{id:'cn',label:'Cancel'}]},
+ pb:{title:'Filter: STATUS and IN_REVIEW',lines:['STATUS: Active only','IN_REVIEW: 0 only'],buttons:[{id:'ok2',label:'OK'},{id:'cn2',label:'Cancel'}]},
+ pc:{title:'Filter: IN_MASTER',lines:['0: ticked','1: cleared'],buttons:[{id:'ok3',label:'OK'},{id:'cn3',label:'Cancel'}]}
+},
+steps:[
+{title:'Fix the review population',do:'Open your copy of <b>'+F+'.xlsx</b>. Read PARAMETERS. On USERS, filter STATUS to <b>Active</b> and read the count. (Task 1)',why:'An access review is only as good as its population. Decide who should have been reviewed before you look at what was reviewed.',acts:[
+ {go:'p0',say:'Unit A one point three. Open the Thornfield access review file. It has three sheets.'},
+ {hl:['s0'],say:'The parameters sheet gives the deadline: the fifteenth of October. You will need it in the later tasks.'},
+ {hl:['s1','s2'],say:'Users is the user master. Review is what the reviewers sent back.'},
+ {go:'u1',hl:['col-D'],say:'Start with the user master. It has one hundred and twenty users. The status column says active or locked.'},
+ {click:'D1',then:{popup:'pa'},say:'Filter status to active.'},
+ {click:'ok',then:{go:'u2'},say:'Press O K.'},
+ {hl:['stat'],say:'One hundred and ten of one hundred and twenty. The review population is one hundred and ten active users. That is the answer to task one. Locked users are out of scope.'}]},
+{title:'Find active users who were never reviewed',do:'On USERS add a column <b>=COUNTIF(REVIEW!$A$2:$A$98,A2)</b>, fill down, then filter to Active and 0. (Task 2)',why:'This is the completeness test. A user who is missing from the review was not reviewed at all, however good the rest looks.',acts:[
+ {go:'u3',hl:['E1'],cur:'E1',say:'Clear the filter. Add a column called in review.'},
+ {type:{f:'E2',s:'=COUNTIF(REVIEW!$A$2:$A$98,A2)'},d:6,say:'In E two, type: equals count if, the user I D column of the review sheet, comma, A two. It counts how many times this user appears in the review.'},
+ {go:'u4',hl:['col-E'],say:'Fill it down. One means the user was in the review. Zero means the user was missed.'},
+ {click:'E1',then:{popup:'pb'},say:'Filter status to active, and the new column to zero.'},
+ {click:'ok2',then:{go:'u5'},say:'Press O K.'},
+ {hl:['stat'],say:'Eighteen active users do not appear in the review at all. That is the answer to task two.'},
+ {hl:['col-B'],say:'Look at the manager column. If most of them share one manager, that reviewer may never have received a list.'}]},
+{title:'Find review rows that are not in the master',do:'On REVIEW add a column <b>=COUNTIF(USERS!$A$2:$A$121,A2)</b>, fill down, then filter to 0. (Task 3)',why:'Always test the match in both directions. Extra rows in the review suggest the reviewers were given the wrong population.',acts:[
+ {go:'r1',hl:['F1'],cur:'F1',say:'Now test the other direction, on the review sheet. Add a column called in master.'},
+ {type:{f:'F2',s:'=COUNTIF(USERS!$A$2:$A$121,A2)'},d:6,say:'The same formula, the other way round: count how many times this review row\'s user appears in the user master.'},
+ {go:'r2',hl:['col-F'],say:'Fill it down to the last row.'},
+ {click:'F1',then:{popup:'pc'},say:'Filter the new column to zero.'},
+ {click:'ok3',then:{go:'r3'},say:'Press O K.'},
+ {hl:['stat'],say:'Five review rows are for users who are not in the user master. That is the answer to task three.'},
+ {go:'w1',type:{f:'n1',s:'5 review rows (U900 to U904) are not in the user master. Ask which list the reviewers were given, and its date.'},say:'Write both gaps down. Eighteen missed, and five that should not be there. Together they say the review list did not match the system.'}]}
+]};
+day.n=3;day.shown=3;day.title="User access review: design and testing";window.WD.days[3]=day;if(window.SIM)window.SIM.add(day);})();
