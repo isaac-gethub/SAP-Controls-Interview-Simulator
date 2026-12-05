@@ -15,6 +15,31 @@ main{max-width:1000px;margin:0 auto;padding:14px}
 .cap{background:#fff;border-left:5px solid #0d5fb3;border-radius:8px;padding:12px 14px;margin:10px 0;font-size:18px;line-height:1.45;min-height:70px}
 .wt{border-left:5px solid var(--c);background:var(--b)}.kp{list-style:none;padding:0;margin:6px 0}.kp li{padding:6px 8px 6px 30px;position:relative;border-radius:6px;color:#667}.kp li:before{content:"○";position:absolute;left:8px}.kp li.d{color:#14532d;background:#dcfce7}.kp li.d:before{content:"✔"}
 h3{margin:0 0 6px;font-size:16px}textarea{width:100%;min-height:80px;padding:8px;border:1px solid #bbb;border-radius:8px;font:inherit}.sm{font-size:13px;color:#556}
+
+@media(min-width:900px){
+body.pl{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+body.pl header{padding:6px 16px;flex:none}body.pl header b{font-size:16px}
+body.pl main{max-width:none;width:100%;flex:1;min-height:0;padding:8px 14px;margin:0}
+#vPlay{height:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+#vPlay.hide{display:none}
+.pl-l,.pl-r{display:flex;flex-direction:column;min-height:0;gap:8px}
+.pl-r{overflow:auto}
+#vPlay .card{margin:0;padding:10px 12px}
+#vPlay h3{font-size:14px;margin:0 0 4px}
+#vPlay .ctl{margin:0;gap:6px}#vPlay .aud{margin:0;gap:6px}
+#vPlay .btn{padding:7px 12px;font-size:14px}
+#vPlay .aud button{padding:5px 8px;min-width:0;font-size:14px}#vPlay .aud button small{font-size:11px}
+#vPlay .bar{margin:0;flex:none}
+#vPlay .stage{gap:8px;flex:none}
+#vPlay .sp{padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:10px}
+#vPlay .av{width:38px;height:38px;font-size:18px;margin:0}
+#vPlay .cap{flex:1;min-height:0;margin:0;overflow:auto;font-size:clamp(17px,3vh,28px);line-height:1.4;display:flex;align-items:center}
+#qq{font-size:clamp(15px,2.3vh,20px);line-height:1.35}
+.pl-r .wt{font-size:clamp(13px,1.9vh,16px);line-height:1.35;flex:none}
+.pl-r .kpc{flex:none}.kp{margin:0}.kp li{padding:3px 6px 3px 26px;font-size:clamp(13px,1.9vh,16px);line-height:1.3;margin-bottom:2px}
+.pl-r textarea{min-height:60px;height:9vh}
+#endc{position:static}
+}
 @media(max-width:600px){main{padding:8px}.stage{gap:6px}.cap{font-size:16px}.av{width:44px;height:44px;font-size:19px}.btn{padding:9px 12px}.aud button{min-width:100%}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
 <header><b>SAP Controls Interview Simulator</b><span id="who"></span></header>
@@ -22,6 +47,7 @@ h3{margin:0 0 6px;font-size:16px}textarea{width:100%;min-height:80px;padding:8px
 <div id="vLogin" class="card lg"><h3>Sign in to the free simulator</h3><p class="sm">Use your email and password.</p><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="btn" id="go" style="width:100%">Sign in</button><p><a href="#" id="rs">Forgot password?</a></p><p id="lm" class="sm"></p></div>
 <div id="vHome" class="hide"><div class="card"><h3>Watch a simulated interview</h3><p class="sm">Pick who is interviewing you. Each question plays as a short interview: the interviewer asks, the candidate answers, the interviewer follows up, and the candidate responds. You can change the audience for any question.</p><div class="aud" id="audPick"></div></div><div class="ql" id="ql"></div></div>
 <div id="vPlay" class="hide">
+<div class="pl-l">
 <div class="ctl"><button class="btn o" id="bBack">← All questions</button><b id="qt"></b></div>
 <div class="aud" id="audTabs"></div>
 <div class="ctl"><button class="btn o" id="bPrev">⏮ Previous</button><button class="btn" id="bPlay">❚❚ Pause</button><button class="btn o" id="bNext">Next ⏭</button><button class="btn o" id="bRep">⟳ Replay</button><select id="spd"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select><label class="sm"><input type="checkbox" id="pe" checked> Pause at end of question</label></div>
@@ -29,10 +55,13 @@ h3{margin:0 0 6px;font-size:16px}textarea{width:100%;min-height:80px;padding:8px
 <div class="card"><h3>The question</h3><div id="qq"></div></div>
 <div class="stage"><div class="sp" id="spI"><div class="av" id="avI"></div><b id="nmI"></b></div><div class="sp" id="spC" style="--c:#1f3a68;--b:#dbe7fb"><div class="av">C</div><b>Candidate</b></div></div>
 <div class="cap" id="cap"></div>
-<div class="card wt" id="wt"></div>
-<div class="card"><h3>Key points the candidate should hit</h3><ul class="kp" id="kp"></ul></div>
 <div class="card hide" id="endc"><h3 id="endt"></h3><div class="ctl" id="endb"></div></div>
+</div>
+<div class="pl-r">
+<div class="card wt" id="wt"></div>
+<div class="card kpc"><h3>Key points the candidate should hit</h3><ul class="kp" id="kp"></ul></div>
 <div class="card"><h3>Your notes for this question</h3><textarea id="nt" placeholder="Write how you would answer, or what you will remember."></textarea><div class="sm" id="ns"></div></div>
+</div>
 </div></main>
 <script src="iv_data.js"></script><script src="iv_cues.js"></script>
 <script>
@@ -40,7 +69,7 @@ var $=function(i){return document.getElementById(i)},SB=null,USER=null,A=localSt
 var AUD={r:{n:'Recruiter',d:'Screens for vocabulary and clear structure',c:'#7c3aed',b:'#efe7fd'},h:{n:'Hiring Manager',d:'Wants judgement and business risk',c:'#0e7490',b:'#d9f2f7'},s:{n:'Supervisor',d:'Probes SAP detail and evidence',c:'#b45309',b:'#fdebd2'}};
 var CFG={url:'https://blfgwysgekfqhcafofhe.supabase.co',key:'sb_publishable_ThLetpd4hj49fjce-kXoFA_v4ghwIqV'};
 function pad(n){return('0'+n).slice(-2)}function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function show(v){['vLogin','vHome','vPlay'].forEach(function(x){$(x).classList.toggle('hide',x!==v)})}
+function show(v){document.body.classList.toggle('pl',v==='vPlay');['vLogin','vHome','vPlay'].forEach(function(x){$(x).classList.toggle('hide',x!==v)})}
 function init(){try{SB=supabase.createClient(CFG.url,CFG.key)}catch(e){}
  if(location.search.indexOf('demo=1')>-1){USER={email:'demo'};home();return}
  SB.auth.getSession().then(function(r){if(r.data.session){USER=r.data.session.user;home()}});
