@@ -1,6 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAP Controls Interview Simulator · TIB Systems</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAP Controls Interview Simulator · TIB Systems</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f3a68"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#eef2f7;color:#1c2733}
+.offl{background:#f3f7fc;border:1px solid #c9d3df;border-radius:8px;padding:10px 12px;margin:8px 0 12px}.offl .btn{margin:6px 8px 0 0}#dlbar{height:8px;background:#d5dde8;border-radius:4px;margin:8px 0 2px}#dlbar i{display:block;height:8px;background:#1e8a4c;border-radius:4px;width:0}#offs{font-size:12.5px;color:#5b6678}
 .hide{display:none!important}header{background:#1f3a68;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}header b{font-size:18px}header span{font-size:14px}
 button{font:inherit;cursor:pointer}.btn{background:#0d5fb3;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:bold}.btn.o{background:#fff;color:#0d5fb3;border:1px solid #0d5fb3}.btn:disabled{opacity:.4;cursor:default}
 main{max-width:1000px;margin:0 auto;padding:14px}
@@ -45,7 +46,7 @@ body.pl main{max-width:none;width:100%;flex:1;min-height:0;padding:8px 14px;marg
 <header><b>SAP Controls Interview Simulator</b><span id="who"></span></header>
 <main>
 <div id="vLogin" class="card lg"><h3>Sign in to the free simulator</h3><p class="sm">Use your email and password.</p><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button class="btn" id="go" style="width:100%">Sign in</button><p><a href="#" id="rs">Forgot password?</a></p><p id="lm" class="sm"></p></div>
-<div id="vHome" class="hide"><div class="card"><h3>Watch a simulated interview</h3><p class="sm">Pick who is interviewing you. Each question plays as a short interview: the interviewer asks, the candidate answers, the interviewer follows up, and the candidate responds. You can change the audience for any question.</p><div class="aud" id="audPick"></div></div><div class="ql" id="ql"></div></div>
+<div id="vHome" class="hide"><div class="card"><h3>Watch a simulated interview</h3><p class="sm">Pick who is interviewing you. Each question plays as a short interview: the interviewer asks, the candidate answers, the interviewer follows up, and the candidate responds. You can change the audience for any question.</p><div class="aud" id="audPick"></div><div class="offl" id="offl"><b>Use on your phone without internet</b><div id="offs">Download the narration once (about 34 MB). After that the app runs with no internet and does not ask you to sign in again on this device.</div><div id="dlbar" class="hide"><i id="dlp"></i></div><button class="btn" id="bDl">Download for offline</button><button class="btn o hide" id="bInst">Install app on this device</button></div></div><div class="ql" id="ql"></div></div>
 <div id="vPlay" class="hide">
 <div class="pl-l">
 <div class="ctl"><button class="btn o" id="bBack">← All questions</button><b id="qt"></b></div>
@@ -70,13 +71,17 @@ var AUD={r:{n:'Recruiter',d:'Screens for vocabulary and clear structure',c:'#7c3
 var CFG={url:'https://blfgwysgekfqhcafofhe.supabase.co',key:'sb_publishable_ThLetpd4hj49fjce-kXoFA_v4ghwIqV'};
 function pad(n){return('0'+n).slice(-2)}function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function show(v){document.body.classList.toggle('pl',v==='vPlay');['vLogin','vHome','vPlay'].forEach(function(x){$(x).classList.toggle('hide',x!==v)})}
-function init(){try{SB=supabase.createClient(CFG.url,CFG.key)}catch(e){}
+var LSU='ivwa_user';
+function remember(u){try{if(u&&u.id)localStorage.setItem(LSU,JSON.stringify({id:u.id,email:u.email}))}catch(e){}}
+function remembered(){try{return JSON.parse(localStorage.getItem(LSU)||'null')}catch(e){return null}}
+function init(){try{SB=supabase.createClient(CFG.url,CFG.key)}catch(e){SB=null}
  if(location.search.indexOf('demo=1')>-1){USER={email:'demo'};home();return}
- SB.auth.getSession().then(function(r){if(r.data.session){USER=r.data.session.user;home()}});
- $('go').onclick=function(){$('lm').textContent='Signing in...';SB.auth.signInWithPassword({email:$('em').value.trim().toLowerCase(),password:$('pw').value}).then(function(r){if(r.error){$('lm').textContent='Sign-in failed: '+r.error.message;return}USER=r.data.user;home()})};
- $('rs').onclick=function(e){e.preventDefault();var m=$('em').value.trim().toLowerCase();if(!m){$('lm').textContent='Type your email first.';return}SB.auth.resetPasswordForEmail(m,{redirectTo:location.href.split('?')[0]}).then(function(){$('lm').textContent='If that email has an account, a reset link is on its way.'})}}
+ function fallback(){var u=remembered();if(u){USER=u;home();return true}return false}
+ if(SB)SB.auth.getSession().then(function(r){if(r.data&&r.data.session){USER=r.data.session.user;remember(USER);home()}else fallback()}).catch(fallback);else fallback();
+ $('go').onclick=function(){if(!SB||!navigator.onLine){$('lm').textContent='You need internet for the first sign-in on this device. After that the app works offline.';return}$('lm').textContent='Signing in...';SB.auth.signInWithPassword({email:$('em').value.trim().toLowerCase(),password:$('pw').value}).then(function(r){if(r.error){$('lm').textContent='Sign-in failed: '+r.error.message;return}USER=r.data.user;remember(USER);home()})};
+ $('rs').onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();var e=$('em').value.trim().toLowerCase();if(!e){$('lm').textContent='Type your email first.';return}if(!SB){$('lm').textContent='You need internet to reset a password.';return}SB.auth.resetPasswordForEmail(e,{redirectTo:location.href.split('?')[0]}).then(function(){$('lm').textContent='If that email has an account, a reset link is on its way.'})}}
 function audBtns(el,cb){el.innerHTML='';['r','h','s'].forEach(function(k){var b=document.createElement('button');b.style.setProperty('--c',AUD[k].c);b.style.setProperty('--b',AUD[k].b);b.className=k===A?'on':'';b.innerHTML='<b>'+AUD[k].n+'</b><small>'+AUD[k].d+'</small>';b.onclick=function(){A=k;localStorage.setItem('iv_aud',k);cb(k)};el.appendChild(b)})}
-function home(){stop();$('who').innerHTML=esc(USER.email||'')+' <button class="btn o" id="so" style="padding:4px 10px">Sign out</button>';$('so').onclick=function(){stop();SB&&SB.auth.signOut();location.reload()};show('vHome');
+function home(){stop();$('who').innerHTML=esc(USER.email||'')+' <button class="btn o" id="so" style="padding:4px 10px">Sign out</button>';$('so').onclick=function(){stop();try{localStorage.removeItem(LSU)}catch(e){}var p=SB?SB.auth.signOut():null;if(p&&p.then)p.then(function(){location.reload()},function(){location.reload()});else location.reload()};offUi();flushNotes();show('vHome');
  audBtns($('audPick'),function(){home()});var h='';IV.forEach(function(q){var ok=!!q.ready;h+='<button class="qi'+(ok?'':' off')+'" data-n="'+q.n+'"><b>Q'+q.n+'</b><span>'+esc(q.q)+(ok?'':' <em class="sm">(coming soon)</em>')+'</span></button>'});$('ql').innerHTML=h;
  [].forEach.call($('ql').children,function(b){b.onclick=function(){var q=IV[+b.dataset.n-1];if(q.ready)open(q.n)}})}
 function Qn(n){return IV[n-1]}
@@ -104,7 +109,34 @@ $('bPlay').onclick=function(){if(PAUSED){PAUSED=false;$('bPlay').textContent='�
 $('bPrev').onclick=function(){open(CUR.n-1)};$('bNext').onclick=function(){open(CUR.n+1)};$('bRep').onclick=function(){open(CUR.n)};$('bBack').onclick=home;
 $('spd').onchange=function(){SPEED=+$('spd').value;if(AU)AU.playbackRate=SPEED};
 var NOTES={},NT=null;function nk(){return CUR.n}
-function loadNote(){var k=nk();$('nt').value=NOTES[k]||'';$('ns').textContent='';if(USER&&USER.id&&SB)SB.from('interview_wa_notes').select('note').eq('user_id',USER.id).eq('day',k).eq('step',1).maybeSingle().then(function(r){if(r.data&&nk()===k){NOTES[k]=r.data.note;$('nt').value=r.data.note}})}
-$('nt').oninput=function(){var k=nk(),v=$('nt').value;NOTES[k]=v;try{localStorage.setItem('iv_note_'+k,v)}catch(e){}clearTimeout(NT);NT=setTimeout(function(){if(USER&&USER.id&&SB)SB.from('interview_wa_notes').upsert({user_id:USER.id,email:USER.email,day:k,step:1,note:v,updated_at:new Date().toISOString()},{onConflict:'user_id,day,step'}).then(function(r){$('ns').textContent=r.error?'Saved on this device only':'Saved'})},700)};
+function pend(){try{return JSON.parse(localStorage.getItem('ivwa_pending')||'{}')}catch(e){return {}}}
+function setPend(p){try{localStorage.setItem('ivwa_pending',JSON.stringify(p))}catch(e){}}
+function push(k,v,cb){if(!SB||!USER||!USER.id||!navigator.onLine){cb(false);return}
+ SB.from('interview_wa_notes').upsert({user_id:USER.id,email:USER.email,day:k,step:1,note:v,updated_at:new Date().toISOString()},{onConflict:'user_id,day,step'}).then(function(r){cb(!r.error)},function(){cb(false)})}
+function flushNotes(){var p=pend();Object.keys(p).forEach(function(k){var v=null;try{v=localStorage.getItem('iv_note_'+k)}catch(e){}if(v===null){delete p[k];setPend(p);return}push(+k,v,function(ok){if(ok){var q=pend();delete q[k];setPend(q)}})})}
+window.addEventListener('online',flushNotes);
+function loadNote(){var k=nk(),loc=null;try{loc=localStorage.getItem('iv_note_'+k)}catch(e){}if(NOTES[k]===undefined&&loc!==null)NOTES[k]=loc;$('nt').value=NOTES[k]||'';$('ns').textContent='';
+ if(pend()[k]||!USER||!USER.id||!SB||!navigator.onLine)return;var was=NOTES[k];
+ SB.from('interview_wa_notes').select('note').eq('user_id',USER.id).eq('day',k).eq('step',1).maybeSingle().then(function(r){if(r.data&&CUR&&nk()===k&&NOTES[k]===was){NOTES[k]=r.data.note;$('nt').value=r.data.note;try{localStorage.setItem('iv_note_'+k,r.data.note)}catch(e){}}},function(){})}
+$('nt').oninput=function(){var k=nk(),v=$('nt').value;NOTES[k]=v;try{localStorage.setItem('iv_note_'+k,v)}catch(e){}clearTimeout(NT);NT=setTimeout(function(){push(k,v,function(ok){var p=pend();if(ok)delete p[k];else p[k]=1;setPend(p);if(CUR&&nk()===k)$('ns').textContent=ok?'Saved':'Saved on this device. It will sync when you are online.'})},700)};
+/* offline download and install */
+var AUDC='ivwa-audio-v1',DLBUSY=false,INST=null;
+function audioList(){return Promise.resolve(Object.keys(window.IVC||IVC).map(function(k){return 'audio/'+k+'.mp3'}))}
+function offUi(){var ok=false;try{ok=localStorage.getItem('ivwa_dl')==='1'}catch(e){}
+ if(!('caches' in window)||!('serviceWorker' in navigator)){$('offs').textContent='This browser cannot store the app for offline use. Use Chrome on Android, or Safari on iPhone.';$('bDl').classList.add('hide');return}
+ if(ok){$('offs').innerHTML='<b style="color:#1e8a4c">Ready for offline use on this device.</b> Add the app to your home screen, then open it from there with or without internet.';$('bDl').textContent='Check or repeat download'}}
+function download(){if(DLBUSY)return;if(!navigator.onLine){$('offs').textContent='You need internet (Wi-Fi is best) to download.';return}DLBUSY=true;$('bDl').disabled=true;$('dlbar').classList.remove('hide');
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+ var base=new URL('.',location.href).pathname;
+ audioList().then(function(list){return caches.open(AUDC).then(function(c){var done=0,fail=0,i=0;
+  function show(){$('dlp').style.width=(done/list.length*100)+'%';$('offs').textContent='Downloading narration: '+done+' of '+list.length+' files. Keep this page open.'}
+  function one(){if(i>=list.length)return Promise.resolve();var u=list[i++],key=base+u;return c.match(key).then(function(hit){if(hit)return;return fetch(u).then(function(r){if(!r.ok||r.status!==200)throw 0;return c.put(key,r)})}).then(function(){done++;show()},function(){fail++}).then(one)}
+  show();return Promise.all([one(),one(),one(),one()]).then(function(){DLBUSY=false;$('bDl').disabled=false;
+   if(fail){$('offs').textContent=fail+' files did not download. Check your connection and tap the button again; it continues where it stopped.';return}
+   try{localStorage.setItem('ivwa_dl','1')}catch(e){}$('dlbar').classList.add('hide');offUi()})})}).catch(function(){DLBUSY=false;$('bDl').disabled=false;$('offs').textContent='The download could not start. Check your connection and try again.'})}
+$('bDl').onclick=download;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();INST=e;$('bInst').classList.remove('hide')});
+$('bInst').onclick=function(){if(INST){INST.prompt();INST=null;$('bInst').classList.add('hide')}};
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
 init();
 </script></body></html>
