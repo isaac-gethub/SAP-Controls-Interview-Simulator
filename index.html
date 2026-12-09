@@ -66,7 +66,8 @@ body.pl main{max-width:none;width:100%;flex:1;min-height:0;padding:8px 14px;marg
 </div></main>
 <script src="iv_data.js"></script><script src="iv_cues.js"></script>
 <script>
-var $=function(i){return document.getElementById(i)},SB=null,USER=null,A=localStorage.getItem('iv_aud')||'r',CUR=null,SEG=0,AU=null,PAUSED=false,TM=null,SPEED=1,DUR={},TICK=0;
+var $=function(i){return document.getElementById(i)},SB=null,USER=null,A=localStorage.getItem('iv_aud')||'r',CUR=null,SEG=0,AU=null,PAUSED=false,TM=null,SPEED=1,DUR={},TICK=0,DEMO=location.search.indexOf('demo=1')>-1,DEMOQ=[3,8,22],ENROL='https://tibgrcprof.com/enrol/controls-interview-simulator';
+function nx(n,d){if(DEMO){var i=DEMOQ.indexOf(n)+d;return i>=0&&i<DEMOQ.length?DEMOQ[i]:0}var m=n+d;return m>=1&&m<=IV.length&&Qn(m).ready?m:0}
 var AUD={r:{n:'Recruiter',d:'Screens for vocabulary and clear structure',c:'#7c3aed',b:'#efe7fd'},h:{n:'Hiring Manager',d:'Wants judgement and business risk',c:'#0e7490',b:'#d9f2f7'},s:{n:'Supervisor',d:'Probes SAP detail and evidence',c:'#b45309',b:'#fdebd2'}};
 var CFG={url:'https://blfgwysgekfqhcafofhe.supabase.co',key:'sb_publishable_ThLetpd4hj49fjce-kXoFA_v4ghwIqV'};
 function pad(n){return('0'+n).slice(-2)}function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
@@ -81,17 +82,17 @@ function init(){try{SB=supabase.createClient(CFG.url,CFG.key)}catch(e){SB=null}
  $('go').onclick=function(){if(!SB||!navigator.onLine){$('lm').textContent='You need internet for the first sign-in on this device. After that the app works offline.';return}$('lm').textContent='Signing in...';SB.auth.signInWithPassword({email:$('em').value.trim().toLowerCase(),password:$('pw').value}).then(function(r){if(r.error){$('lm').textContent='Sign-in failed: '+r.error.message;return}USER=r.data.user;remember(USER);home()})};
  $('rs').onclick=function(ev){if(ev&&ev.preventDefault)ev.preventDefault();var e=$('em').value.trim().toLowerCase();if(!e){$('lm').textContent='Type your email first.';return}if(!SB){$('lm').textContent='You need internet to reset a password.';return}SB.auth.resetPasswordForEmail(e,{redirectTo:location.href.split('?')[0]}).then(function(){$('lm').textContent='If that email has an account, a reset link is on its way.'})}}
 function audBtns(el,cb){el.innerHTML='';['r','h','s'].forEach(function(k){var b=document.createElement('button');b.style.setProperty('--c',AUD[k].c);b.style.setProperty('--b',AUD[k].b);b.className=k===A?'on':'';b.innerHTML='<b>'+AUD[k].n+'</b><small>'+AUD[k].d+'</small>';b.onclick=function(){A=k;localStorage.setItem('iv_aud',k);cb(k)};el.appendChild(b)})}
-function home(){stop();$('who').innerHTML=esc(USER.email||'')+' <button class="btn o" id="so" style="padding:4px 10px">Sign out</button>';$('so').onclick=function(){stop();try{localStorage.removeItem(LSU)}catch(e){}var p=SB?SB.auth.signOut():null;if(p&&p.then)p.then(function(){location.reload()},function(){location.reload()});else location.reload()};offUi();flushNotes();show('vHome');
- audBtns($('audPick'),function(){home()});var h='';IV.forEach(function(q){var ok=!!q.ready;h+='<button class="qi'+(ok?'':' off')+'" data-n="'+q.n+'"><b>Q'+q.n+'</b><span>'+esc(q.q)+(ok?'':' <em class="sm">(coming soon)</em>')+'</span></button>'});$('ql').innerHTML=h;
- [].forEach.call($('ql').children,function(b){b.onclick=function(){var q=IV[+b.dataset.n-1];if(q.ready)open(q.n)}})}
+function home(){stop();if(DEMO){$('who').innerHTML='Free demo · <a href="'+ENROL+'" style="color:inherit">Enrol</a>'}else $('who').innerHTML=esc(USER.email||'')+' <button class="btn o" id="so" style="padding:4px 10px">Sign out</button>';if($('so'))$('so').onclick=function(){stop();try{localStorage.removeItem(LSU)}catch(e){}var p=SB?SB.auth.signOut():null;if(p&&p.then)p.then(function(){location.reload()},function(){location.reload()});else location.reload()};offUi();flushNotes();show('vHome');
+ audBtns($('audPick'),function(){home()});var h=DEMO?'<p class="sm" style="margin:0 0 10px"><b>Free demo.</b> Tap a question to watch it played as a short interview. The full course has all '+IV.length+' questions.</p>':'';IV.forEach(function(q){if(DEMO&&DEMOQ.indexOf(q.n)<0)return;var ok=!!q.ready;h+='<button class="qi'+(ok?'':' off')+'" data-n="'+q.n+'"><b>Q'+q.n+'</b><span>'+esc(q.q)+(ok?'':' <em class="sm">(coming soon)</em>')+'</span></button>'});$('ql').innerHTML=h;
+ [].forEach.call($('ql').children,function(b){if(!b.dataset.n)return;b.onclick=function(){var q=IV[+b.dataset.n-1];if(q.ready)open(q.n)}})}
 function Qn(n){return IV[n-1]}
 function segs(q){var N='q'+pad(q.n);return[{f:N+'_'+A+'_i',w:'i'},{f:N+'_c',w:'c',ans:1},{f:N+'_'+A+'_f',w:'i'},{f:N+'_'+A+'_r',w:'c'}]}
 function stop(){PAUSED=true;clearTimeout(TM);if(AU){AU.onended=null;AU.ontimeupdate=null;AU.pause();AU=null}}
-function open(n){stop();CUR=Qn(n);show('vPlay');window.scrollTo(0,0);$('endc').classList.add('hide');$('qt').textContent='Question '+n+' of '+IV.length;$('qq').textContent=CUR.q;
+function open(n){stop();CUR=Qn(n);show('vPlay');window.scrollTo(0,0);$('endc').classList.add('hide');$('qt').textContent=DEMO?'Demo question '+(DEMOQ.indexOf(n)+1)+' of '+DEMOQ.length:'Question '+n+' of '+IV.length;$('qq').textContent=CUR.q;
  audBtns($('audTabs'),function(){open(n)});var a=AUD[A];$('wt').style.setProperty('--c',a.c);$('wt').style.setProperty('--b',a.b);$('wt').innerHTML='<h3>What the '+a.n+' wants to hear</h3>'+esc(CUR.want[A]);
  var I=$('spI');I.style.setProperty('--c',a.c);I.style.setProperty('--b',a.b);$('avI').textContent=a.n[0];$('nmI').textContent=a.n;
  $('kp').innerHTML=CUR.kp.map(function(k,i){return'<li id="k'+i+'">'+esc(k)+'</li>'}).join('');$('cap').textContent='';
- $('bPrev').disabled=!(n>1&&Qn(n-1).ready);$('bNext').disabled=!(n<IV.length&&Qn(n+1).ready);loadNote();SEG=0;PAUSED=false;DUR={};var tot=0;segs(CUR).forEach(function(s){var c=IVC[s.f]||[];DUR[s.f]=c.length?c[c.length-1][1]:0});runSeg()}
+ $('bPrev').disabled=!nx(n,-1);$('bNext').disabled=!nx(n,1);loadNote();SEG=0;PAUSED=false;DUR={};var tot=0;segs(CUR).forEach(function(s){var c=IVC[s.f]||[];DUR[s.f]=c.length?c[c.length-1][1]:0});runSeg()}
 function totalDur(){var t=0;segs(CUR).forEach(function(s){t+=DUR[s.f]});return t||1}
 function runSeg(){var S=segs(CUR);if(SEG>=S.length){done();return}var s=S[SEG];AU=new Audio('audio/'+s.f+'.mp3');AU.playbackRate=SPEED;var cues=IVC[s.f]||[];
  $('spI').classList.toggle('on',s.w==='i');$('spC').classList.toggle('on',s.w==='c');$('bPlay').textContent='❚❚ Pause';
@@ -100,13 +101,13 @@ function runSeg(){var S=segs(CUR);if(SEG>=S.length){done();return}var s=S[SEG];A
  var p=AU.play();if(p&&p.catch)p.catch(function(){PAUSED=true;$('bPlay').textContent='▶ Play'})}
 function tickTo(i){CUR.kp.forEach(function(k,x){if(CUR.kpmap[x]<=i)$('k'+x).classList.add('d')})}
 function done(){$('spI').classList.remove('on');$('spC').classList.remove('on');$('pr').style.width='100%';$('bPlay').textContent='▶ Play';var n=CUR.n;
- if(!$('pe').checked&&n<IV.length&&Qn(n+1).ready){open(n+1);return}
+ if(!$('pe').checked&&nx(n,1)){open(nx(n,1));return}
  $('endc').classList.remove('hide');$('endt').textContent='Question '+n+' finished.';var b=$('endb');b.innerHTML='';
  function add(l,f,o){var x=document.createElement('button');x.className='btn'+(o?' o':'');x.textContent=l;x.onclick=f;b.appendChild(x)}
- if(n<IV.length&&Qn(n+1).ready)add('Next question',function(){open(n+1)});else if(n<IV.length)add('Next question coming soon',function(){},1);
+ if(nx(n,1))add('Next question',function(){open(nx(n,1))});else if(DEMO)add('Enrol for all '+IV.length+' questions',function(){location.href=ENROL});else if(n<IV.length)add('Next question coming soon',function(){},1);
  add('Replay',function(){open(n)},1);['r','h','s'].forEach(function(k){if(k!==A)add('Try the '+AUD[k].n,function(){A=k;localStorage.setItem('iv_aud',k);open(n)},1)});add('All questions',home,1)}
 $('bPlay').onclick=function(){if(PAUSED){PAUSED=false;$('bPlay').textContent='❚❚ Pause';if(AU&&!AU.ended)AU.play();else runSeg()}else{PAUSED=true;clearTimeout(TM);if(AU)AU.pause();$('bPlay').textContent='▶ Play'}};
-$('bPrev').onclick=function(){open(CUR.n-1)};$('bNext').onclick=function(){open(CUR.n+1)};$('bRep').onclick=function(){open(CUR.n)};$('bBack').onclick=home;
+$('bPrev').onclick=function(){open(nx(CUR.n,-1))};$('bNext').onclick=function(){open(nx(CUR.n,1))};$('bRep').onclick=function(){open(CUR.n)};$('bBack').onclick=home;
 $('spd').onchange=function(){SPEED=+$('spd').value;if(AU)AU.playbackRate=SPEED};
 var NOTES={},NT=null;function nk(){return CUR.n}
 function pend(){try{return JSON.parse(localStorage.getItem('ivwa_pending')||'{}')}catch(e){return {}}}
