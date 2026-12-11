@@ -1,5 +1,5 @@
 /* SAP Controls Interview Simulator: offline support. Bump V to force phones to refresh the app files. */
-var V='ivwa-shell-v1',AUD='ivwa-audio-v1',CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+var V='ivwa-shell-v2',AUD='ivwa-audio-v1',CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 var SHELL=["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "iv_data.js", "iv_cues.js"];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return Promise.all(SHELL.concat([CDN]).map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(r.ok)return c.put(u,r)}).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('ivwa-shell-')===0&&k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
